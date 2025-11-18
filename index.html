@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TOEIC 長篇閱讀練習</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #f4f7fc;
+        }
+
+        .container {
+            width: 80%;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        h1 {
+            color: #3a3a3a;
+        }
+
+        h2 {
+            font-size: 24px;
+            margin-bottom: 20px;
+        }
+
+        .question-container {
+            margin-bottom: 20px;
+        }
+
+        .question-text {
+            font-size: 20px;
+        }
+
+        button.option {
+            display: block;
+            margin: 10px;
+            padding: 10px;
+            width: 100%;
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 18px;
+        }
+
+        button.option:hover {
+            background-color: #45a049;
+        }
+
+        button#start-test {
+            padding: 15px 30px;
+            background-color: #007bff;
+            color: white;
+            font-size: 20px;
+            cursor: pointer;
+            border-radius: 5px;
+        }
+
+        button#start-test:hover {
+            background-color: #0056b3;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        #test-results p {
+            font-size: 18px;
+        }
+
+        #analysis-container {
+            margin-top: 30px;
+        }
+
+        #analysis-details {
+            font-size: 18px;
+            color: #333;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>TOEIC 長篇閱讀練習</h1>
+            <p>幫助你達到 TOEIC 800 分！</p>
+        </header>
+
+        <section id="mock-test">
+            <h2>模擬考 - TOEIC 長篇閱讀克漏字選擇題</h2>
+            <button id="start-test" onclick="startMockTest()">開始模擬考</button>
+            <div id="test-container" class="hidden">
+                <div id="question-container"></div>
+                <button id="next-question" onclick="nextQuestion()">下一題</button>
+            </div>
+
+            <div id="test-results" class="hidden">
+                <h3>測驗結果</h3>
+                <p id="correct-answers">正確答案：0</p>
+                <p id="incorrect-answers">錯誤答案：0</p>
+                <button onclick="showAnalysis()">查看解析</button>
+            </div>
+        </section>
+
+        <section id="analysis">
+            <div id="analysis-container" class="hidden">
+                <h2>解析與建議</h2>
+                <div id="analysis-details"></div>
+            </div>
+        </section>
+    </div>
+
+    <script>
+        // 模擬考題與答案設定
+        const questions = [
+            {
+                text: "The company is planning to expand its business into new __________.",
+                options: ["a. locations", "b. localities", "c. destinations", "d. sectors"],
+                correctAnswer: "a",
+                explanation: "The correct answer is 'locations' because the sentence refers to expanding into new geographical areas."
+            },
+            {
+                text: "The manager asked if the report had been __________ before the deadline.",
+                options: ["a. submitted", "b. submit", "c. submitting", "d. submission"],
+                correctAnswer: "a",
+                explanation: "The correct answer is 'submitted' because it's in the past participle form required by the sentence."
+            },
+            {
+                text: "We are committed to providing our customers with the highest level of __________.",
+                options: ["a. service", "b. served", "c. serve", "d. servicing"],
+                correctAnswer: "a",
+                explanation: "The correct answer is 'service' because it refers to the level of assistance or care."
+            },
+            {
+                text: "Please ensure that all the necessary documents are __________ before the meeting.",
+                options: ["a. prepared", "b. preparing", "c. prepares", "d. prepare"],
+                correctAnswer: "a",
+                explanation: "The correct answer is 'prepared' because it refers to the documents being ready for the meeting."
+            },
+            {
+                text: "The new software update will be __________ next week.",
+                options: ["a. available", "b. availability", "c. avail", "d. availably"],
+                correctAnswer: "a",
+                explanation: "The correct answer is 'available' because it refers to something being accessible or ready for use."
+            }
+        ];
+
+        let currentQuestionIndex = 0;
+        let correctAnswers = 0;
+        let incorrectAnswers = 0;
+
+        function startMockTest() {
+            document.getElementById('start-test').classList.add('hidden');
+            document.getElementById('test-container').classList.remove('hidden');
+            loadQuestion(currentQuestionIndex);
+        }
+
+        function loadQuestion(index) {
+            const question = questions[index];
+            const questionContainer = document.getElementById('question-container');
+            questionContainer.innerHTML = `
+                <div class="question-container">
+                    <p class="question-text">${question.text}</p>
+                    ${question.options.map((option, i) => {
+                        return `<button class="option" onclick="checkAnswer('${question.correctAnswer}', '${String.fromCharCode(97 + i)}')">${option}</button>`;
+                    }).join('')}
+                </div>
+            `;
+        }
+
+        function checkAnswer(correctAnswer, selectedOption) {
+            if (selectedOption === correctAnswer) {
+                correctAnswers++;
+            } else {
+                incorrectAnswers++;
+            }
+
+            document.getElementById('next-question').classList.remove('hidden');
+        }
+
+        function nextQuestion() {
+            currentQuestionIndex++;
+            if (currentQuestionIndex < questions.length) {
+                loadQuestion(currentQuestionIndex);
+                document.getElementById('next-question').classList.add('hidden');
+            } else {
+                showResults();
+            }
+        }
+
+        function showResults() {
+            document.getElementById('test-container').classList.add('hidden');
+            document.getElementById('test-results').classList.remove('hidden');
+            document.getElementById('correct-answers').textContent = `正確答案：${correctAnswers}`;
+            document.getElementById('incorrect-answers').textContent = `錯誤答案：${incorrectAnswers}`;
+        }
+
+        function showAnalysis() {
+            document.getElementById('analysis-container').classList.remove('hidden');
+            let analysisHtml = '';
+            questions.forEach((question, index) => {
+                analysisHtml += `<h3>問題 ${index + 1}: ${question.explanation}</h3>`;
+            });
+            document.getElementById('analysis-details').innerHTML = analysisHtml;
+        }
+    </script>
+</body>
+</html>
